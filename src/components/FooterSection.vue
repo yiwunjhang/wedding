@@ -95,9 +95,13 @@
         class="inline-flex items-center gap-3 px-6 py-3 rounded-full mb-10 border"
         style="background: rgba(177, 201, 122, 0.15); border-color: #b1c97a"
       >
-        <EnvelopeIcon class="w-5 h-5" style="color: #6e8f3c" />
-        <span class="text-sm" style="color: #4a6b28">
-          敬請回覆出席 · 截止日期：2026 年 12 月 31 日
+        <EnvelopeIcon class="w-5 h-5 shrink-0 hidden md:block" style="color: #6e8f3c" />
+        <span class="text-sm text-center" style="color: #4a6b28">
+          <span class="flex items-center justify-center gap-2 md:inline">
+            <EnvelopeIcon class="w-5 h-5 shrink-0 md:hidden" style="color: #6e8f3c" />敬請回覆出席
+          </span>
+          <span class="hidden md:inline"> · </span>
+          <span class="block md:inline">截止日期：2026 年 12 月 31 日</span>
         </span>
       </div>
 
