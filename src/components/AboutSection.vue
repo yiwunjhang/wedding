@@ -23,7 +23,7 @@
                 <!-- Counter-rotated so the photo stays upright; 240px covers the diamond's diagonal -->
                 <div class="absolute top-1/2 left-1/2 w-60 h-60 -translate-x-1/2 -translate-y-1/2 -rotate-45">
                   <img src="@/assets/images/leyin4.jpg" alt="新郎 Leyin" class="w-full h-full object-cover"
-                    style="transform: scale(1.2) translate(-8.3%, 11%); filter: grayscale(0.32) brightness(1.08);" />
+                    style="transform: scale(1.2) translate(-8.3%, 11%); filter: grayscale(0.20);" />
                 </div>
               </div>
             </div>
