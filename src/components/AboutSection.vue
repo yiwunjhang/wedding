@@ -17,11 +17,14 @@
         <!-- Groom -->
         <div data-aos="fade-right" data-aos-duration="900" class="text-center">
           <div class="relative inline-block mb-6">
-            <div class="w-48 h-48 mx-auto rounded-full overflow-hidden shadow-xl ring-4 ring-offset-4"
-              style="ring-color: #B1C97A">
-              <div class="w-full h-full flex items-center justify-center" style="background: #B1C97A">
-                <img src="@/assets/images/leyin2.jpg" alt="新郎 Leyin" class="w-full h-full object-cover"
-                  style="transform: rotate(-0deg); transform-origin: center;" />
+            <div class="w-60 h-60 mx-auto flex items-center justify-center">
+              <div class="relative w-[168px] h-[168px] rotate-45 rounded-3xl overflow-hidden shadow-xl ring-4 ring-offset-4"
+                style="--tw-ring-color: #B1C97A">
+                <!-- Counter-rotated so the photo stays upright; 240px covers the diamond's diagonal -->
+                <div class="absolute top-1/2 left-1/2 w-60 h-60 -translate-x-1/2 -translate-y-1/2 -rotate-45">
+                  <img src="@/assets/images/leyin4.jpg" alt="新郎 Leyin" class="w-full h-full object-cover"
+                    style="transform: scale(1.2) translate(-8.3%, 11%); filter: grayscale(0.32) brightness(1.08);" />
+                </div>
               </div>
             </div>
             <div class="absolute -bottom-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-white text-sm"
@@ -39,10 +42,15 @@
         <!-- Bride -->
         <div data-aos="fade-left" data-aos-duration="900" class="text-center">
           <div class="relative inline-block mb-6">
-            <div class="w-48 h-48 mx-auto rounded-full overflow-hidden shadow-xl ring-4 ring-offset-4"
-              style="ring-color: #D4B87A">
-              <img src="@/assets/images/Risa4.jpg" alt="新娘 Risa" class="w-full h-full object-cover"
-                style="transform: rotate(20deg); transform-origin: center;" />
+            <div class="w-60 h-60 mx-auto flex items-center justify-center">
+              <div class="relative w-[168px] h-[168px] rotate-45 rounded-3xl overflow-hidden shadow-xl ring-4 ring-offset-4"
+                style="--tw-ring-color: #D4B87A">
+                <!-- Counter-rotated so the photo stays upright; 240px covers the diamond's diagonal -->
+                <div class="absolute top-1/2 left-1/2 w-60 h-60 -translate-x-1/2 -translate-y-1/2 -rotate-45">
+                  <img src="@/assets/images/Risa4.jpg" alt="新娘 Risa" class="w-full h-full object-cover"
+                    style="transform: translate(2%, 8%) rotate(32deg) scale(0.94);" />
+                </div>
+              </div>
             </div>
             <div class="absolute -bottom-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-white text-sm"
               style="background:#D4B87A">新娘</div>

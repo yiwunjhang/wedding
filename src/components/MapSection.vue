@@ -26,23 +26,14 @@
         </div>
       </div>
 
-      <!-- Map embed -->
-      <div data-aos="fade-up" data-aos-duration="1000" class="rounded-3xl overflow-hidden shadow-xl border-4"
-        style="border-color: #D4B87A30">
-        <div class="relative">
-          <iframe src="https://maps.google.com/maps?q=高雄市鳳山區西四巷41號&t=&z=17&ie=UTF8&iwloc=&output=embed" width="100%"
-            height="400" style="border:0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-            title="婚禮地點"></iframe>
-          <!-- Map overlay label -->
-          <div
-            class="absolute top-4 left-4 bg-white bg-opacity-90 rounded-2xl px-4 py-2 shadow-md flex items-center gap-2">
-            <MapPinIcon class="w-5 h-5" style="color:#B1C97A" />
-            <div>
-              <p class="text-xs font-medium" style="color:#B1C97A">婚禮地點</p>
-              <p class="text-sm font-semibold text-gray-700">黃埔新村</p>
-            </div>
-          </div>
-        </div>
+      <!-- Illustrated route map (tap to open full size) -->
+      <div data-aos="fade-up" data-aos-duration="1000" class="mb-10 max-w-2xl mx-auto">
+        <a :href="venueMap" target="_blank" rel="noopener noreferrer" aria-label="開啟路線地圖大圖"
+          class="block rounded-3xl overflow-hidden shadow-xl border-4" style="border-color: #D4B87A30">
+          <img :src="venueMap" width="1040" height="1040" loading="lazy" decoding="async" class="block w-full h-auto"
+            alt="捷運大東站到來珈宿囍（高雄市鳳山區西四巷41號）的路線地圖，走路15分鐘，騎YouBike 5分鐘" />
+        </a>
+        <p class="text-center text-xs text-gray-500 mt-3">點擊地圖可查看大圖</p>
       </div>
 
       <!-- Transportation -->
@@ -77,6 +68,25 @@
           </div>
         </div>
       </div>
+
+      <!-- Map embed -->
+      <div data-aos="fade-up" data-aos-duration="1000" class="mt-10 rounded-3xl overflow-hidden shadow-xl border-4"
+        style="border-color: #D4B87A30">
+        <div class="relative">
+          <iframe src="https://maps.google.com/maps?q=高雄市鳳山區西四巷41號&t=&z=17&ie=UTF8&iwloc=&output=embed" width="100%"
+            height="400" style="border:0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+            title="婚禮地點"></iframe>
+          <!-- Map overlay label -->
+          <div
+            class="absolute top-4 left-4 bg-white bg-opacity-90 rounded-2xl px-4 py-2 shadow-md flex items-center gap-2">
+            <MapPinIcon class="w-5 h-5" style="color:#B1C97A" />
+            <div>
+              <p class="text-xs font-medium" style="color:#B1C97A">婚禮地點</p>
+              <p class="text-sm font-semibold text-gray-700">黃埔新村</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 </template>
@@ -93,6 +103,7 @@ import truckSvg from '@/assets/images/truck-front.svg'
 import busSvg from '@/assets/images/bus-front.svg'
 import bicycleSvg from '@/assets/images/bicycle.svg'
 import carSvg from '@/assets/images/car-front.svg'
+import venueMap from '@/assets/images/Leyin_Risa_venue_map_LINE_1040.webp'
 
 const infos = [
   {
