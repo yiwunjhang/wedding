@@ -1,92 +1,118 @@
+// 將相簿照片轉成 WebP，並把原檔移到 wedding-backup/（保留相同的資料夾結構）。
+// 已經是 WebP 的照片不會再處理，因此可以重複執行。
 import sharp from 'sharp'
-import { readdir, stat, readFile, writeFile } from 'fs/promises'
-import { join, extname, dirname } from 'path'
+import { createHash } from 'crypto'
+import { existsSync } from 'fs'
+import { copyFile, mkdir, readdir, readFile, rename, rm, writeFile } from 'fs/promises'
+import { basename, dirname, extname, join, relative } from 'path'
 import { fileURLToPath } from 'url'
 
-const __dirname = dirname(fileURLToPath(import.meta.url))
-const ROOT = join(__dirname, '../src/assets/images/Honeymoon')
-const MAX_SIDE = 800   // landscape: max width; portrait: max height
-const SKIP_BELOW_KB = 300
+const PROJECT = join(dirname(fileURLToPath(import.meta.url)), '..')
+const IMAGES = join(PROJECT, 'src/assets/images')
+const BACKUP = join(PROJECT, 'wedding-backup')
 
-async function collectImages(dir) {
-  const entries = await readdir(dir, { withFileTypes: true })
-  const files = []
-  for (const e of entries) {
-    const full = join(dir, e.name)
-    if (e.isDirectory()) {
-      files.push(...(await collectImages(full)))
-    } else {
-      const ext = extname(e.name).toLowerCase()
-      if (['.jpg', '.jpeg', '.png'].includes(ext)) files.push(full)
+// 各資料夾的長邊上限（px），比例不變、不會放大
+const FOLDERS = {
+  Honeymoon: 800,
+  Prewedding: 1440,
+  RegisteringMarriage: 1440,
+}
+const CONVERT = ['.jpg', '.jpeg', '.png', '.gif']
+const UNSUPPORTED = ['.heic', '.heif', '.mp4', '.mov']
+// 依序嘗試，直到檔案比原檔小
+const QUALITIES = [85, 80, 75]
+const GIF_QUALITY = 70
+
+const mb = bytes => (bytes / 1024 / 1024).toFixed(2)
+const hash = buf => createHash('sha256').update(buf).digest('hex')
+
+async function collect(dir) {
+  if (!existsSync(dir)) return []
+  const entries = await readdir(dir, { recursive: true, withFileTypes: true })
+  return entries.filter(e => e.isFile()).map(e => join(e.parentPath, e.name))
+}
+
+async function encode(input, maxSide, animated) {
+  const resize = { width: maxSide, height: maxSide, fit: 'inside', withoutEnlargement: true }
+  if (animated) {
+    return sharp(input, { animated: true, limitInputPixels: false })
+      .resize(resize)
+      .webp({ quality: GIF_QUALITY })
+      .toBuffer()
+  }
+  let output
+  for (const quality of QUALITIES) {
+    // .rotate() 會套用 EXIF 方向，避免照片橫躺
+    output = await sharp(input).rotate().resize(resize).webp({ quality }).toBuffer()
+    if (output.length < input.length) break
+  }
+  return output
+}
+
+// 備份位置若已有不同內容的同名檔案，改用 -2、-3… 避免覆蓋
+async function backupPath(rel, input) {
+  const ext = extname(rel)
+  const base = join(BACKUP, rel.slice(0, -ext.length))
+  for (let n = 1; ; n++) {
+    const target = n === 1 ? base + ext : `${base}-${n}${ext}`
+    if (!existsSync(target) || hash(await readFile(target)) === hash(input)) return target
+  }
+}
+
+async function moveFile(from, to) {
+  await mkdir(dirname(to), { recursive: true })
+  try {
+    await rename(from, to)
+  } catch (err) {
+    if (err.code !== 'EXDEV') throw err
+    await copyFile(from, to)
+    await rm(from)
+  }
+}
+
+let converted = 0, before = 0, after = 0
+const warnings = []
+
+for (const [folder, maxSide] of Object.entries(FOLDERS)) {
+  for (const file of await collect(join(IMAGES, folder))) {
+    const rel = relative(IMAGES, file)
+    const ext = extname(file).toLowerCase()
+
+    if (UNSUPPORTED.includes(ext)) {
+      warnings.push(`${rel}：不支援 ${ext}，相簿不會顯示，請先轉成 JPG 或 GIF`)
+      continue
+    }
+    if (!CONVERT.includes(ext)) continue
+
+    const target = join(dirname(file), basename(file, extname(file)) + '.webp')
+    if (existsSync(target)) {
+      warnings.push(`${rel}：已有同名的 WebP，未轉檔，請改檔名後再執行`)
+      continue
+    }
+
+    try {
+      const input = await readFile(file)
+      const output = await encode(input, maxSide, ext === '.gif')
+      const backup = await backupPath(rel, input)
+      await writeFile(target, output)
+      await moveFile(file, backup)
+      converted++
+      before += input.length
+      after += output.length
+      console.log(`  OK    ${rel}  ${mb(input.length)} MB → ${mb(output.length)} MB`)
+    } catch (err) {
+      // 單張失敗不中斷；原檔仍在原位，網頁會繼續使用原檔
+      if (existsSync(file)) await rm(target, { force: true })
+      warnings.push(`${rel}：轉檔失敗（${err.message}）`)
     }
   }
-  return files
 }
 
-async function process(filePath) {
-  const { size } = await stat(filePath)
-  const rel = filePath.replace(ROOT, '')
-  const ext = extname(filePath).toLowerCase()
-
-  const fileBuffer = await readFile(filePath)
-  const img = sharp(fileBuffer)
-  const meta = await img.metadata()
-
-  // EXIF orientation 5-8 means the image is rotated 90°, so width/height are swapped
-  const swapped = meta.orientation >= 5 && meta.orientation <= 8
-  const width  = swapped ? meta.height : meta.width
-  const height = swapped ? meta.width  : meta.height
-
-  const isLandscape = width >= height
-  const longSide = isLandscape ? width : height
-
-  if (longSide <= MAX_SIDE && size < SKIP_BELOW_KB * 1024) {
-    console.log(`  skip  ${rel} (${width}x${height}, ${(size/1024).toFixed(0)} KB)`)
-    return
-  }
-
-  // .rotate() applies EXIF orientation so the output is upright
-  let pipeline = img.rotate()
-  if (longSide > MAX_SIDE) {
-    pipeline = pipeline.resize(
-      isLandscape ? MAX_SIDE : null,
-      isLandscape ? null : MAX_SIDE,
-      { withoutEnlargement: true }
-    )
-  }
-
-  if (ext === '.png') {
-    pipeline = pipeline.png()
-  } else {
-    pipeline = pipeline.jpeg({ quality: 100 })
-  }
-
-  const output = await pipeline.toBuffer()
-
-  if (output.length >= size && longSide <= MAX_SIDE) {
-    console.log(`  skip  ${rel} — already small enough`)
-    return
-  }
-
-  await writeFile(filePath, output)
-
-  const newMeta = await sharp(filePath).metadata()
-  const saved = (((size - output.length) / size) * 100).toFixed(1)
-  console.log(`  OK    ${rel}`)
-  console.log(`        ${width}x${height} → ${newMeta.width}x${newMeta.height}  |  ${(size/1024).toFixed(0)} KB → ${(output.length/1024).toFixed(0)} KB  (-${saved}%)`)
+if (converted) {
+  console.log(`\n已轉換 ${converted} 張：${mb(before)} MB → ${mb(after)} MB，原檔已移到 wedding-backup/`)
+} else {
+  console.log('沒有需要轉換的照片')
 }
-
-const files = await collectImages(ROOT)
-console.log(`\nFound ${files.length} images under src/assets/images/Honeymoon\n`)
-let totalBefore = 0, totalAfter = 0
-
-for (const f of files) {
-  const { size } = await stat(f)
-  totalBefore += size
-  await process(f)
-  const { size: after } = await stat(f)
-  totalAfter += after
+if (warnings.length) {
+  console.warn(`\n注意：\n${warnings.map(w => `  - ${w}`).join('\n')}`)
 }
-
-const savedMb = ((totalBefore - totalAfter) / 1024 / 1024).toFixed(1)
-console.log(`\nDone. Total saved: ${savedMb} MB`)

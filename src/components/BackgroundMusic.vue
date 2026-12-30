@@ -15,7 +15,7 @@
     </button>
   </div>
 
-  <audio ref="audio" loop :src="musicSrc" />
+  <audio ref="audio" loop preload="none" :src="musicSrc" />
 </template>
 
 <script setup>

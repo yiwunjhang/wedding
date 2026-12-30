@@ -100,7 +100,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import heroBg from '../assets/images/A7401450.png'
+import heroBg from '../assets/images/A7401450.webp'
 
 const weddingDate = new Date('2027-03-27T18:00:00')
 const countdown = ref([

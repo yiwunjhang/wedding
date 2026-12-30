@@ -29,9 +29,9 @@
       <!-- Illustrated route map (tap to open full size) -->
       <div data-aos="fade-up" data-aos-duration="1000" class="mb-10 max-w-2xl mx-auto">
         <a :href="venueMap" target="_blank" rel="noopener noreferrer" aria-label="開啟路線地圖大圖"
-          class="block rounded-3xl overflow-hidden shadow-xl border-4" style="border-color: #D4B87A30">
-          <img :src="venueMap" width="1040" height="1040" loading="lazy" decoding="async" class="block w-full h-auto"
-            alt="捷運大東站到來珈宿囍（高雄市鳳山區西四巷41號）的路線地圖，走路15分鐘，騎YouBike 5分鐘" />
+          class="block rounded-3xl overflow-hidden shadow-xl border-8 border-white">
+          <img :src="venueMap" width="2160" height="2160" loading="lazy" decoding="async" class="block w-full h-auto"
+            alt="捷運大東站到來珈宿囍（高雄市鳳山區西四巷41號）的路線地圖，走路15分鐘，騎YouBike 5分鐘，並標示兩個停車場與YouBike站位置" />
         </a>
         <p class="text-center text-xs text-gray-500 mt-3">點擊地圖可查看大圖</p>
       </div>
@@ -103,7 +103,7 @@ import truckSvg from '@/assets/images/truck-front.svg'
 import busSvg from '@/assets/images/bus-front.svg'
 import bicycleSvg from '@/assets/images/bicycle.svg'
 import carSvg from '@/assets/images/car-front.svg'
-import venueMap from '@/assets/images/Leyin_Risa_venue_map_LINE_1040.webp'
+import venueMap from '@/assets/images/Leyin_Risa_venue_map_parking_2160.webp'
 
 const infos = [
   {
