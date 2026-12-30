@@ -1,6 +1,13 @@
 <template>
   <section id="about" class="py-24 overflow-hidden bg-hero-pattern" style="background-color: #FDFAF4">
     <div class="max-w-6xl mx-auto px-6">
+      <!-- Site guide video (downloads only when played) -->
+      <div data-aos="fade-up" class="max-w-3xl mx-auto mb-20">
+        <video src="@/assets/video/wedding-site-guide.mp4" poster="@/assets/video/wedding-site-guide-poster.webp"
+          controls playsinline preload="none" width="1920" height="1080" aria-label="婚禮網站操作教學影片"
+          class="block w-full h-auto rounded-3xl shadow-xl border-8 border-white"></video>
+      </div>
+
       <!-- Section Header -->
       <div data-aos="fade-up">
         <h2 class="section-title font-serif">我們的故事</h2>

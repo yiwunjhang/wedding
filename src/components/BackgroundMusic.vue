@@ -15,24 +15,49 @@
     </button>
   </div>
 
-  <audio ref="audio" loop preload="none" :src="musicSrc" />
+  <audio ref="audio" loop preload="none" :src="musicSrc" @play="isPlaying = true" @pause="isPlaying = false" />
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { MusicalNoteIcon, PauseIcon } from '@heroicons/vue/24/outline'
 import musicSrc from '@/assets/music/Japanese R&B.mp3'
 
 const isPlaying = ref(false)
 const audio = ref(null)
+let resumeAfterVideo = false
 
 function togglePlay() {
   if (!audio.value) return
+  resumeAfterVideo = false // 手動操作後以使用者的選擇為準
   if (isPlaying.value) {
     audio.value.pause()
   } else {
-    audio.value.play()
+    // 載入途中被暫停時 play() 會被中止，屬正常情況
+    audio.value.play().catch(() => {})
   }
-  isPlaying.value = !isPlaying.value
 }
+
+// 播放影片時自動暫停背景音樂，播完後恢復（只有原本在播放才恢復）
+// 媒體事件不會冒泡，需用 capture 監聽
+function onVideoPlay(e) {
+  if (!(e.target instanceof HTMLVideoElement) || !audio.value || audio.value.paused) return
+  resumeAfterVideo = true
+  audio.value.pause()
+}
+
+function onVideoEnded(e) {
+  if (!(e.target instanceof HTMLVideoElement) || !resumeAfterVideo) return
+  resumeAfterVideo = false
+  audio.value?.play().catch(() => {})
+}
+
+onMounted(() => {
+  document.addEventListener('play', onVideoPlay, true)
+  document.addEventListener('ended', onVideoEnded, true)
+})
+onUnmounted(() => {
+  document.removeEventListener('play', onVideoPlay, true)
+  document.removeEventListener('ended', onVideoEnded, true)
+})
 </script>
